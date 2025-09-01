@@ -1,0 +1,76 @@
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Define function
+def f(x):
+    return math.sin(x) - x/2
+
+# Regula Falsi method
+def regula_falsi(a, b, tol=1e-6, max_iter=100):
+    if f(a) * f(b) > 0:
+        print("Invalid interval: f(a) and f(b) must have opposite signs")
+        return None
+
+    print("Iter\t a\t\t b\t\t c\t\t f(c)")
+    for i in range(1, max_iter+1):
+        c = (a*f(b) - b*f(a)) / (f(b) - f(a))
+        print(f"{i}\t {a:.6f}\t {b:.6f}\t {c:.6f}\t {f(c):.6f}")
+
+        if abs(f(c)) < tol:
+            print(f"\nRoot found: {c:.6f} after {i} iterations")
+            return c
+
+        if f(a) * f(c) < 0:
+            b = c
+        else:
+            a = c
+
+    print(f"\nDid not converge within {max_iter} iterations")
+    return None
+
+# Example usage
+regula_falsi(1, 3)
+
+# -------------------------
+# Visualization
+# -------------------------
+def regula_falsi_visual(a, b, tol=1e-6, max_iter=6):
+    if f(a) * f(b) > 0:
+        print("Invalid interval: f(a) and f(b) must have opposite signs")
+        return None
+
+    x_vals = np.linspace(0, 3.5, 400)
+    y_vals = [f(x) for x in x_vals]
+    plt.figure(figsize=(8,6))
+    plt.plot(x_vals, y_vals, 'b-', linewidth=1.5, label="f(x)")
+    plt.axhline(0, color='k', linestyle='--')  # x-axis
+    plt.grid(True)
+
+    print("Iter\t a\t\t b\t\t c\t\t f(c)")
+
+    for i in range(1, max_iter+1):
+        c = (a*f(b) - b*f(a)) / (f(b) - f(a))
+        print(f"{i}\t {a:.6f}\t {b:.6f}\t {c:.6f}\t {f(c):.6f}")
+
+        # Plot secant line
+        plt.plot([a, b], [f(a), f(b)], 'r--', linewidth=1.2)
+        plt.plot(c, 0, 'go', markersize=8)
+        plt.text(c, 0.05, f"c{i}", fontsize=9)
+
+        if abs(f(c)) < tol:
+            break
+
+        if f(a) * f(c) < 0:
+            b = c
+        else:
+            a = c
+
+    plt.title("Regula Falsi Method with Secant Lines")
+    plt.xlabel("x")
+    plt.ylabel("f(x)")
+    plt.legend()
+    plt.show()
+
+# Example visualization
+regula_falsi_visual(1, 3)
