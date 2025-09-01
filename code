@@ -1,0 +1,64 @@
+% Regula Falsi Method in MATLAB
+clc; clear; close all;
+
+f = @(x) sin(x) - x/2;  % Example function
+a = 1;
+b = 3;
+
+% Parameters
+tol = 1e-6;
+max_iter = 100;
+
+fprintf('Iter\t\ta\t\tb\t\tc\t\tf(c)\n');
+
+for i = 1:max_iter
+    % False position formula
+    c = (a*f(b) - b*f(a)) / (f(b) - f(a));
+    fprintf('%d\t\t%.6f\t%.6f\t%.6f\t%.6f\n', i, a, b, c, f(c));
+    
+    if abs(f(c)) < tol
+        fprintf('\nRoot found: %.6f after %d iterations\n', c, i);
+        break;
+    end
+    
+    % Interval update
+    if f(a)*f(c) < 0
+        b = c;
+    else
+        a = c;
+    end
+end
+
+if i == max_iter
+    fprintf('\nDid not converge within %d iterations\n', max_iter);
+end
+
+% -------------------------
+% Visualization (optional)
+% -------------------------
+max_iter_vis = 6; % limit iterations for plotting
+x_vals = linspace(0, 3.5, 400);
+figure;
+plot(x_vals, f(x_vals), 'b-', 'LineWidth', 1.5); hold on;
+plot(x_vals, zeros(size(x_vals)), 'k--'); % x-axis
+xlabel('x'); ylabel('f(x)');
+title('Regula Falsi Method with Secant Lines');
+grid on;
+
+a = 1; b = 3;
+for i = 1:max_iter_vis
+    c = (a*f(b) - b*f(a)) / (f(b) - f(a));
+    plot([a b], [f(a) f(b)], 'r--', 'LineWidth', 1.2); % secant
+    plot(c, 0, 'ko', 'MarkerFaceColor','g'); % root
+    text(c, 0.05, sprintf('c%d', i));
+    
+    if abs(f(c)) < tol
+        break;
+    end
+    
+    if f(a)*f(c) < 0
+        b = c;
+    else
+        a = c;
+    end
+end
